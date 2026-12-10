@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Kite by Ear cover</title>
+<style>
+@font-face { font-family: Plex; src: url('../public/fonts/ibm-plex-sans-latin-600-normal.woff2'); font-weight: 600; }
+@font-face { font-family: Plex; src: url('../public/fonts/ibm-plex-sans-latin-400-normal.woff2'); font-weight: 400; }
+html, body { margin: 0; }
+body { width: 1000px; height: 420px; background: #0d141c; overflow: hidden; position: relative; font-family: Plex, sans-serif; color: #efe8da; }
+canvas { position: absolute; inset: 0; }
+.t { position: absolute; left: 64px; top: 70px; }
+h1 { font-size: 68px; font-weight: 600; margin: 0; letter-spacing: -0.01em; }
+p { font-size: 24px; margin: 14px 0 0; color: #c9cfd6; max-width: 640px; line-height: 1.35; }
+.tag { position: absolute; left: 64px; bottom: 44px; font-size: 16px; color: #6fcfc4; }
+</style></head><body>
+<canvas id="c" width="2000" height="840" style="width:1000px;height:420px"></canvas>
+<div class="t"><h1>Kite by Ear</h1><p>A breathing game you can play with your eyes closed.</p></div>
+<div class="tag">Presage SmartSpectra SDK &middot; breathing trace as the controller</div>
+<script>
+const c = document.getElementById('c').getContext('2d'); c.scale(2, 2);
+const wind = (x) => 300 - 70 * (0.5 - 0.5 * Math.cos((x - 420) / 95));
+c.fillStyle = 'rgba(111,207,196,0.10)'; c.beginPath();
+for (let x = 380; x <= 1000; x += 4) c.lineTo(x, wind(x) - 22);
+for (let x = 1000; x >= 380; x -= 4) c.lineTo(x, wind(x) + 22);
+c.fill();
+c.strokeStyle = '#6fcfc4'; c.lineWidth = 3; c.beginPath();
+for (let x = 380; x <= 1000; x += 4) x === 380 ? c.moveTo(x, wind(x)) : c.lineTo(x, wind(x)); c.stroke();
+c.strokeStyle = '#f2b64f'; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath();
+for (let x = 380; x <= 820; x += 4) { const y = wind(x - 14) + 7 * Math.sin(x / 37); x === 380 ? c.moveTo(x, y) : c.lineTo(x, y); } c.stroke();
+const kx = 820, ky = wind(806) + 7 * Math.sin(820 / 37);
+c.strokeStyle = 'rgba(239,232,218,0.5)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(kx, ky); c.quadraticCurveTo(kx + 40, ky + 60, kx + 20, 420); c.stroke();
+c.save(); c.translate(kx, ky); c.rotate(Math.PI / 4); c.fillStyle = '#f2b64f'; c.fillRect(-16, -16, 32, 32); c.restore();
+for (const bx of [420 + 95 * Math.PI, 420 + 95 * 3 * Math.PI]) { const by = wind(bx) - 44; c.fillStyle = '#efe8da'; c.beginPath(); c.arc(bx, by, 7, 0, Math.PI * 2); c.fill(); }
+for (let i = 0; i < 3; i++) { c.strokeStyle = `rgba(111,207,196,${0.5 - i * 0.15})`; c.lineWidth = 2; c.beginPath(); c.arc(930, 90, 18 + i * 16, -0.7, 0.7); c.stroke(); }
+</script></body></html>

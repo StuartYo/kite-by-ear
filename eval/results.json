@@ -1,0 +1,63 @@
+{
+  "note": "Simulated signal and simulated players. Not a measurement of real people.",
+  "framing": {
+    "runs": 200,
+    "beep": {
+      "seconds": {
+        "median": 4.9,
+        "p90": 6.4,
+        "max": 7.5
+      },
+      "instructions": {
+        "median": 7,
+        "p90": 9,
+        "max": 10
+      },
+      "timedOut": 0
+    },
+    "wordsOnly": {
+      "seconds": {
+        "median": 26,
+        "p90": 54.9,
+        "max": 63.9
+      },
+      "instructions": {
+        "median": 12,
+        "p90": 25,
+        "max": 29
+      },
+      "timedOut": 0
+    }
+  },
+  "keysToFinish": {
+    "keys": [
+      " ",
+      "y"
+    ],
+    "count": 2
+  },
+  "silentStates": {
+    "validationCodes": [],
+    "phases": [],
+    "count": 0
+  },
+  "simulatedFlights": {
+    "runs": 20,
+    "inTunePct": {
+      "median": 61,
+      "p90": 61,
+      "max": 61
+    },
+    "bellsCaught": {
+      "median": 15,
+      "p90": 16,
+      "max": 16
+    },
+    "bellsOffered": {
+      "median": 18,
+      "p90": 18,
+      "max": 18
+    }
+  },
+  "sentences": 30
+}
