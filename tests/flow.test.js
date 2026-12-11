@@ -65,3 +65,21 @@ test('R repeats and H lists the keys in every phase', () => {
   f.key('h');
   assert.ok(/Escape/.test(said[2]));
 });
+
+test('live consent says the SDK checks the key with Presage; demo mode never says "Camera on"', () => {
+  const live = createFlow();
+  const liveSaid = [];
+  live.on('announce', (a) => liveSaid.push(a.text));
+  live.start(); live.key(' ');
+  assert.ok(/connects to Presage servers to check the game's key/.test(liveSaid[1]), liveSaid[1]);
+  assert.ok(/does not record, upload or send your video/.test(liveSaid[1]), liveSaid[1]);
+
+  const demo = createFlow({ simulated: true });
+  const demoSaid = [];
+  demo.on('announce', (a) => demoSaid.push(a.text));
+  demo.start(); demo.key(' '); demo.key('y'); demo.tick(0.1, { code: 'noFace', haveLandmarks: true });
+  assert.ok(/No camera turns on/.test(demoSaid[1]), demoSaid[1]);
+  const framing = demoSaid.find((t) => /camera on/i.test(t) && !/Before we start/.test(t));
+  assert.ok(/^Simulated camera on\./.test(framing), framing);
+  assert.ok(!demoSaid.some((t) => /^Camera on\./.test(t)), demoSaid.join(' | '));
+});

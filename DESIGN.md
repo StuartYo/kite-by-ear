@@ -13,11 +13,14 @@ The player may not see the screen, so sound and words carry everything. The scre
 | amber | #f2b64f | you: your breathing line, the kite, the main button |
 | teal | #6fcfc4 | the wind, the sweet spot |
 | coral | #f2876b | problems only |
+| blue | #8aa6f2 | the kite drawing on the start screen only |
 
-Amber and teal mean the same thing everywhere: amber is the player, teal is the game.
+Amber and teal mean the same thing everywhere: amber is the player, teal is the game. The start-screen kite uses all four colours as an illustration; it is hidden once the game starts.
+
+Only the main action is a filled button. Every other button is an outline.
 
 ## Type
-IBM Plex Sans 400/500/600, Plex Mono for numbers. Sizes 13 / 15 / 18 / 40.
+IBM Plex Sans 400/500/600, Plex Mono for numbers. Sizes 13 / 15 / 18 / 40; button text is never under 14.
 
 ## Sound
 | Sound | Meaning |
@@ -32,4 +35,4 @@ IBM Plex Sans 400/500/600, Plex Mono for numbers. Sizes 13 / 15 / 18 / 40.
 Speech ducks the game sounds. `V` turns speech off for screen reader users; captions keep updating.
 
 ## Faces
-Nothing on screen draws a face. Framing is a dot and a ring.
+Nothing on screen draws a face. Framing is a dot and a ring. The start-screen kite is triangles and lines.

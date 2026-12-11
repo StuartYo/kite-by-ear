@@ -48,7 +48,7 @@ npm start
 
 ### Tests and evaluation
 ```
-npm test        18 tests: framing, signal, game, full keyboard session
+npm test        19 tests: framing, signal, game, full keyboard session, consent wording
 npm run eval    writes eval/results.json
 ```
 
@@ -56,8 +56,8 @@ npm run eval    writes eval/results.json
 
 Demo mode, about four minutes. Turn your sound on; headphones help with the stereo beep.
 
-1. **Start screen, press Space.** You hear the consent text read aloud (turn voice on with `V` if your browser muted it). It is also in "The game is saying" box, which is an aria-live region for screen readers. *Shows: the whole flow is spoken.*
-2. **Press Y.** The simulated camera starts. Listen: a short beep on one side, higher or lower, faster as the dot nears the ring. The simulated player walks toward it and a chime plays. *Shows: SmartSpectra face landmarks turned into a stereo beep instead of a box on screen.*
+1. **Start screen, press Space.** You hear the consent text read aloud (turn voice on with `V` if your browser muted it). It is also written in "The game is saying" box and announced to screen readers through an aria-live region. Each step change moves keyboard focus to the step title above that box. *Shows: the whole flow is spoken.*
+2. **Press Y.** The simulated camera starts, and the game says "Simulated camera on". Listen: a short beep on one side, higher or lower, faster as the dot nears the ring. The simulated player walks toward it and a chime plays. *Shows: SmartSpectra face landmarks turned into a stereo beep instead of a box on screen.*
 3. **Wait through "Settling".** SmartSpectra needs about 30 seconds of breathing before the trace means anything. The countdown is spoken at 20 and 10. *Shows: we wait for the signal instead of guessing.*
 4. **Fly.** The low hum is the wind, the whistle is the chest. When they line up the wobble disappears and the kite climbs. Hold `Arrow Up` to breathe in yourself, or leave Autopilot on. Press **Second face**: the kite hovers and you hear why. *Shows: the live breathing trace as the main control, and the game refusing to score data it should not trust.*
 5. **Landed.** You hear the percent of time with the wind, bells caught, and how your breathing rate changed over the flight. Press `Escape` at any time to stop and turn the camera off. *Shows: a result in words, with no health claim.*
@@ -83,7 +83,7 @@ Most webcam breathing apps are a circle on a screen that grows and shrinks. Peop
 - `Escape` stops the session and the camera from any step.
 
 ### 4. Every state has words
-- 30 sentences cover every phase and every SmartSpectra validation code. `R` repeats, `H` lists the keys, `V` turns the voice off for screen reader users.
+- 33 sentences cover every phase and every SmartSpectra validation code. `R` repeats, `H` lists the keys, `V` turns the voice off for screen reader users.
 
 ## How it works
 
@@ -109,11 +109,11 @@ Most webcam breathing apps are a circle on a screen that grows and shrinks. Peop
 | Phases or validation codes with no words | 0 |
 | Simulated player who follows the wind 0.25 s late | 61% with the wind, 15 of 18 bells |
 
-The words-only player has to guess which side "off centre" means and turn back if it was wrong; the beep tells them. Real players will differ. The live run in the demo video is the only test on a real person so far.
+The words-only player has to guess which side "off centre" means and turn back if it was wrong; the beep tells them. Real players will differ. As of this writing Kite by Ear has not been run on a real camera: the live adapter is written against the SDK and bundles, but it is untested on a person.
 
 ## Troubleshooting
 
-**SmartSpectra error 14 (sustained low frame rate).** The SDK needs about 25 frames per second. Many laptop cameras drop to 15 in a dim room. In our first tests a built-in laptop camera gave error 14 at both 1280x720 and 640x360.
+**SmartSpectra error 14 (sustained low frame rate).** The SDK needs about 25 frames per second. Many laptop cameras drop to 15 in a dim room. In an earlier Presage project of mine, a built-in laptop camera gave error 14 at both 1280x720 and 640x360. Kite by Ear has not been tested on a real camera yet, so this comes from that project, not from this one.
 - Turn on a room light in front of you. Auto-exposure lowers the frame rate in the dark.
 - Close other programs that use the camera (video calls, OBS).
 - Plug in an external USB webcam.
@@ -129,14 +129,14 @@ The game checks the camera's reported frame rate before starting and says this i
 - **Consent.** The camera stays off until the player hears or reads the consent text and presses `Y`. The consent step works by ear. `Escape` stops at any time and turns the camera off.
 - **One person.** If SmartSpectra reports a second face, the game pauses and says so. Only the person who agreed is read.
 - **What is stored.** Nothing. No video, no breathing data, no scores. Closing the window clears everything.
-- **Network.** Kite by Ear sends nothing anywhere itself. The SmartSpectra SDK contacts Presage to validate the API key. SDK telemetry (session summaries and device readiness reports; per Presage's [Telemetry & Privacy](https://smartspectra.presagetech.com/docs/telemetry-and-privacy.md) page it carries no raw frames and no measured vitals, and requests can be linked to the account) is **off** unless the player presses `T` on the consent step.
+- **Network.** Kite by Ear sends nothing anywhere itself and does not send your video. The SmartSpectra SDK contacts Presage servers to validate the API key; the live consent text says so before the camera turns on. SDK telemetry (session summaries and device readiness reports; per Presage's [Telemetry & Privacy](https://smartspectra.presagetech.com/docs/telemetry-and-privacy.md) page it carries no raw frames and no measured vitals, and requests can be linked to the account) is **off** unless the player presses `T` on the consent step.
 - **AI services.** The app calls no AI service. AI coding tools were used while writing the code.
 - **Not medical.** This is a game. It does not diagnose, treat or advise. The score is about timing, not health.
 - **Demo mode** uses no camera at all and is labelled SIMULATED SIGNAL on screen.
 
 ## Limitations
 
-- The stereo beep has only been tuned with simulated players and one real session. Directions may need flipping for a mirrored external camera.
+- The stereo beep has only been tuned with simulated players. It has not been tried on a real camera or a real person yet. Directions may need flipping for a mirrored external camera.
 - Talking breaks the breathing trace, so the player should stay quiet while flying. The game itself only speaks short lines during the flight.
 - Voice uses the browser's built-in speech; quality depends on the system voice.
 

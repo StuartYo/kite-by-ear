@@ -24,7 +24,7 @@
     </ol>
     <div class="top-right">
       <span id="modeBadge" class="badge" role="status"></span>
-      <button id="stopBtn" class="btn ghost" type="button" hidden>Stop camera <kbd>Esc</kbd></button>
+      <button id="stopBtn" class="btn ghost" type="button" aria-keyshortcuts="Escape" hidden>Stop<span class="long"> camera</span> <kbd>Esc</kbd></button>
     </div>
   </header>
 
@@ -36,11 +36,25 @@
         <h1>Play it with your eyes closed.</h1>
         <p class="lede">Your webcam reads your breathing. Your chest becomes a kite's whistle. Keep it on the wind and the kite climbs. Every step, from switching the camera on to hearing your result, works by sound and keyboard alone.</p>
         <div class="actions">
-          <button id="primaryBtn" class="btn primary" type="button">Start <kbd>Space</kbd></button>
+          <button id="primaryBtn" class="btn primary" type="button" data-primary>Start <kbd>Space</kbd></button>
           <button id="secondaryBtn" class="btn" type="button" hidden></button>
         </div>
         <p class="fine">Not a medical device. Nothing is saved.</p>
       </div>
+      <svg id="kiteArt" class="kite-art" viewBox="0 0 300 420" aria-hidden="true" focusable="false">
+        <path class="ribbon" d="M-60 344 C 20 318, 80 372, 160 346 S 290 316, 360 334 L 360 360 C 290 342, 240 372, 160 374 S 20 344, -60 372 Z"/>
+        <path class="string" d="M150 300 C 110 350, 50 390, -40 430"/>
+        <polygon class="p-amber" points="150,10 150,120 20,120"/>
+        <polygon class="p-blue" points="150,10 280,120 150,120"/>
+        <polygon class="p-coral" points="20,120 150,120 150,300"/>
+        <polygon class="p-teal" points="150,120 280,120 150,300"/>
+        <path class="spar" d="M150 10 L150 300 M20 120 L280 120"/>
+        <path class="tail" d="M150 300 C 172 326, 134 344, 158 372 S 142 404, 164 420"/>
+        <polygon class="p-coral" points="152,326 172,314 172,338"/>
+        <polygon class="p-amber" points="152,326 132,314 132,338"/>
+        <polygon class="p-teal" points="156,384 176,372 176,396"/>
+        <polygon class="p-blue" points="156,384 136,372 136,396"/>
+      </svg>
       <div id="stageLegend" class="legend" hidden>
         <span class="key wind">Wind</span>
         <span class="key you">Your breathing</span>
@@ -52,7 +66,9 @@
     <aside class="side">
       <section class="card say" aria-labelledby="sayTitle">
         <h2 id="sayTitle">The game is saying</h2>
-        <p id="say" class="say-text" aria-live="polite" aria-atomic="true" tabindex="-1"></p>
+        <h3 id="phaseTitle" class="phase-title" tabindex="-1">Start</h3>
+        <p id="say" class="say-text" tabindex="-1"></p>
+        <p id="sayPolite" class="visually-hidden" aria-live="polite" aria-atomic="true"></p>
         <p id="sayAlert" class="visually-hidden" aria-live="assertive" aria-atomic="true"></p>
         <div class="say-tools">
           <button id="repeatBtn" class="btn small" type="button">Repeat <kbd>R</kbd></button>

@@ -18,7 +18,7 @@
   const num = (k, d) => (q.has(k) && Number.isFinite(Number(q.get(k))) ? Number(q.get(k)) : d);
 
   const ui = {
-    say: $('say'), sayAlert: $('sayAlert'), badge: $('modeBadge'), stop: $('stopBtn'),
+    say: $('say'), sayPolite: $('sayPolite'), sayAlert: $('sayAlert'), phaseTitle: $('phaseTitle'), kite: $('kiteArt'), badge: $('modeBadge'), stop: $('stopBtn'),
     intro: $('intro'), primary: $('primaryBtn'), secondary: $('secondaryBtn'),
     legend: $('stageLegend'), note: $('stageNote'), demo: $('demoCard'),
     voice: $('voiceBtn'), repeat: $('repeatBtn'), breathe: $('breatheBtn'), auto: $('autoBtn'),
@@ -60,7 +60,10 @@
   function show(text, priority) {
     ui.say.textContent = text;
     ui.say.classList.toggle('alert', priority === 'assertive' && /can't|two faces|lost your|too dark|too much light|stopped|error|too few frames|could not/i.test(text));
-    if (priority === 'assertive') { ui.sayAlert.textContent = ''; ui.sayAlert.textContent = text; }
+    // Each message goes to exactly one live region, so a screen reader reads it once.
+    // #say is the visible caption and is not live itself.
+    const region = priority === 'assertive' ? ui.sayAlert : ui.sayPolite;
+    region.textContent = ''; region.textContent = text;
     speak(text);
   }
   flow.on('announce', (a) => show(a.text, a.priority));
@@ -144,7 +147,8 @@
     ui.voice.firstChild.textContent = on ? 'Voice on ' : 'Voice off ';
     if (!on && 'speechSynthesis' in window) window.speechSynthesis.cancel();
     const msg = on ? 'Voice on.' : 'Voice off. Captions still update for screen readers.';
-    ui.say.textContent = msg; ui.sayAlert.textContent = msg;
+    ui.say.textContent = msg; ui.say.classList.remove('alert');
+    ui.sayAlert.textContent = ''; ui.sayAlert.textContent = msg;
     if (on) speak(msg);
   }
   function setAuto(on) {
@@ -206,7 +210,9 @@
     } else if (p === 'consent') {
       eyebrow.textContent = 'Before we start';
       h1.textContent = demo ? 'Agree, then the simulated camera starts.' : 'Agree, then the camera turns on.';
-      lede.textContent = 'Kite by Ear reads your breathing from the camera. The game does not record or upload your video, and nothing is saved. Only the person who agrees can play: a second face pauses the game. Escape stops everything and turns the camera off.';
+      lede.textContent = demo
+        ? 'Demo mode: no camera turns on. Your breathing and position are simulated by the program, and nothing is saved. With a real camera, only the person who agrees can play: a second face pauses the game. Escape stops everything.'
+        : "Kite by Ear reads your breathing from the camera through Presage SmartSpectra software, which connects to Presage servers to check the game's key. The game does not record, upload or send your video, and nothing is saved. Only the person who agrees can play: a second face pauses the game. Escape stops everything and turns the camera off.";
       ui.primary.innerHTML = demo ? 'I agree, start simulation <kbd>Y</kbd>' : 'I agree, camera on <kbd>Y</kbd>';
       ui.secondary.hidden = false; ui.secondary.innerHTML = 'Go back <kbd>N</kbd>';
       fine.textContent = `Presage usage reports: ${flow.telemetry ? 'on' : 'off'}. Press T to change. ${demo ? 'In demo mode no camera turns on.' : ''}`;
@@ -220,11 +226,18 @@
       fine.textContent = 'Nothing from this flight was saved.';
     }
     ui.note.hidden = !demo || p === 'intro' || p === 'consent' || p === 'summary';
+    ui.kite.toggleAttribute('hidden', !(p === 'intro' || p === 'consent')); // SVG has no .hidden property
+    ui.phaseTitle.textContent = PHASE_TITLES[p] || '';
   }
+  const PHASE_TITLES = {
+    intro: 'Start', consent: 'Step 1 of 5: Agree', framing: 'Step 2 of 5: Find the camera',
+    warmup: 'Step 3 of 5: Settle', flight: 'Step 4 of 5: Fly', summary: 'Step 5 of 5: Landed',
+  };
   flow.on('phase', () => {
     renderChrome();
-    // Keep keyboard focus somewhere useful: on the main button when there is one.
-    if (!ui.intro.hidden) ui.primary.focus({ preventScroll: true });
+    // Every phase change moves focus to the phase title above the caption, so keyboard
+    // and screen reader users are never left on a button that has just been hidden.
+    ui.phaseTitle.focus({ preventScroll: true });
   });
 
   // ---------- signals panel ----------
@@ -265,13 +278,20 @@
   // ---------- drawing ----------
   const ctx = ui.canvas.getContext('2d');
   const C = { ink: '#151f2a', line: '#2a3848', grid: '#1f2b38', text: '#efe8da', muted: '#a3aebb', amber: '#f2b64f', teal: '#6fcfc4', coral: '#f2876b' };
-  let W = 0; let H = 0;
+  let W = 0; let H = 0; let DPR = 1;
   function fit() {
     const r = ui.canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
     W = r.width; H = r.height;
-    ui.canvas.width = Math.round(W * dpr); ui.canvas.height = Math.round(H * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ui.canvas.width = Math.round(W * DPR); ui.canvas.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  // The stage changes height between phases without a window resize, and Chrome can
+  // drop the 2D context state (context loss) mid-session. Re-check both every frame.
+  function keepFit() {
+    const r = ui.canvas.getBoundingClientRect();
+    if (Math.abs(r.width - W) > 0.5 || Math.abs(r.height - H) > 0.5) fit();
+    else ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   }
   window.addEventListener('resize', fit);
 
@@ -369,7 +389,8 @@
   function drawFlight(sig) {
     const g = flow.game; if (!g) return;
     const s = g.state;
-    const padL = 28; const padR = 92; const top = 84; const bottom = H - 56;
+    const padL = 28; const padR = 92; const bottom = H - 56;
+    const top = W < 600 ? 104 : 84; // phones: keep the bell row clear of the subtitle
     const plotW = W - padL - padR; const plotH = bottom - top;
     const past = 10; const ahead = 4; const span = past + ahead;
     const xAt = (tt) => padL + ((tt - (s.t - past)) / span) * plotW;
@@ -478,6 +499,7 @@
     wasFlying = p === 'flight';
 
     renderPanel(sig, ts / 1000);
+    keepFit();
     ctx.clearRect(0, 0, W, H);
     const wall = ts / 1000;
     if (p === 'intro' || p === 'consent') drawIdle(wall);
@@ -501,6 +523,7 @@
     ui.badge.setAttribute('aria-label', state.mode === 'demo' ? 'Simulated signal: demo mode, nothing is measured' : 'Live camera mode');
     ui.demo.hidden = state.mode !== 'demo';
     ui.note.textContent = 'Simulated signal: the breathing and face position on this screen are generated by the program, not measured.';
+    flow.setSimulated(state.mode === 'demo');
     setVoiceButton();
     fit();
     renderChrome();

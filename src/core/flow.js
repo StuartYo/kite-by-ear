@@ -23,9 +23,12 @@
 
   const TEXT = {
     intro: 'Kite by Ear. A breathing game you can play with your eyes closed. Press Space to begin. Press H at any time to hear the keys.',
-    consent: 'Before we start. Kite by Ear uses your camera to read your breathing. The game does not record or upload your video, and nothing is saved. Only the person who agrees can play: if a second face appears, the game pauses. Press Escape at any time to stop and turn the camera off. Press Y to agree and turn the camera on, or N to go back.',
+    consent: 'Before we start. Kite by Ear uses your camera to read your breathing, through Presage SmartSpectra software. That software connects to Presage servers to check the game\'s key. The game does not record, upload or send your video, and nothing is saved. Only the person who agrees can play: if a second face appears, the game pauses. Press Escape at any time to stop and turn the camera off. Press Y to agree and turn the camera on, or N to go back.',
+    consentSim: 'Before we start. This is demo mode. No camera turns on: your breathing and position are simulated by the program, and nothing is saved. With a real camera, only the person who agrees can play, and a second face pauses the game. Press Escape at any time to stop. Press Y to agree and start the simulation, or N to go back.',
     framing: 'Camera on. Listen for the beep and move toward it. A higher beep means move up, a lower beep means move down. Faster beeps mean you are close. A chime means you are in place.',
     framingNoLandmarks: 'Camera on. I will tell you in words how to move. A chime means you are in place.',
+    framingSim: 'Simulated camera on. Listen for the beep and move toward it. A higher beep means move up, a lower beep means move down. Faster beeps mean you are close. A chime means you are in place.',
+    framingNoLandmarksSim: 'Simulated camera on. I will tell you in words how to move. A chime means you are in place.',
     locked: 'In place. Stay there and breathe normally. The wind starts when your breathing has settled, about half a minute.',
     flight: 'Fly. The low hum is the wind. Your whistle follows your chest. Breathe so the whistle sits on the wind and the wobble goes away. Catch the bell at the top of each gust.',
     help: 'Keys. Space: start, pause, or fly again. Y: agree. N: go back. Escape: stop and turn the camera off. R: repeat the last message. V: voice on or off. T on the consent step: Presage usage reports on or off.',
@@ -52,7 +55,8 @@
   }
 
   function createFlow(opts) {
-    const o = Object.assign({ flightS: 120, warmupS: WARMUP_S }, opts || {});
+    const o = Object.assign({ flightS: 120, warmupS: WARMUP_S, simulated: false }, opts || {});
+    let simulated = !!o.simulated;  // demo mode: no camera, so never say "Camera on"
     const out = { announce: [], commands: [] };
     const listeners = { announce: [], command: [], phase: [] };
     let phase = 'intro';
@@ -97,7 +101,7 @@
       if (K === 'r') { if (last.text) say(last.text, 'assertive'); return; }
       if (K === 'h') { say(TEXT.help, 'assertive'); return; }
       if (K === 'escape') { if (phase !== 'intro') stop(); return; }
-      if (phase === 'intro' && (K === ' ' || K === 'space' || K === 'enter')) { go('consent', TEXT.consent); return; }
+      if (phase === 'intro' && (K === ' ' || K === 'space' || K === 'enter')) { go('consent', simulated ? TEXT.consentSim : TEXT.consent); return; }
       if (phase === 'consent') {
         if (K === 'y') { command('startCamera', { telemetry }); cameraOnAt = clock; framingIntroPending = true; go('framing', null); return; }
         if (K === 'n') { go('intro', TEXT.intro); return; }
@@ -142,7 +146,9 @@
       if (phase === 'framing') {
         if (framingIntroPending) {
           framingIntroPending = false;
-          say(sig.haveLandmarks === false ? TEXT.framingNoLandmarks : TEXT.framing, 'assertive');
+          say(sig.haveLandmarks === false
+            ? (simulated ? TEXT.framingNoLandmarksSim : TEXT.framingNoLandmarks)
+            : (simulated ? TEXT.framingSim : TEXT.framing), 'assertive');
           lastSpoken = { name: null, at: clock + 4 }; // let the intro finish before the first instruction
         }
         talkAboutCode(name, !!sig.haveLandmarks);
@@ -218,6 +224,8 @@
         const sinceCamera = cameraOnAt === null ? 0 : clock - cameraOnAt;
         return Math.ceil(Math.max(o.warmupS - warmupGoodS, o.warmupS - sinceCamera, 0));
       },
+      setSimulated(on) { simulated = !!on; },
+      get simulated() { return simulated; },
       start() { say(TEXT.intro, 'polite'); },
     };
   }
