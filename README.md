@@ -4,8 +4,6 @@ A breathing game you can play with your eyes closed. Your webcam reads your brea
 
 Windows, macOS (Apple Silicon) and Linux, wherever the SmartSpectra Node SDK runs. Two keys finish a whole session: `Space`, then `Y`.
 
-Demo video: [VIDEO_URL]
-
 ## Screenshots
 
 These are from demo mode. **The signal in them is simulated by the program, not measured from a person.**
@@ -22,7 +20,7 @@ Built for the DEV x Presage SmartSpectra SDK Challenge (Round Two).
 
 ## Video demo
 
-[VIDEO_URL] shows a real session with a real camera: the player wears a sleep mask, finds the camera by the beep, settles, flies for two minutes, and hears the result. The live breathing trace and breathing rate are on screen the whole time.
+The video will be linked here once a live session with a real camera has been recorded. Until then, demo mode below shows every step with a simulated signal.
 
 ## How to run
 
